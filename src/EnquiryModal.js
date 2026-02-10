@@ -35,11 +35,11 @@ const EnquiryModal = ({ isOpen, onClose, tourData = null }) => {
     }));
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
-    const response = await fetch("http://localhost:5000/api/enquiry", {
+    const response = await fetch(`${API_URL}/api/enquiry`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -53,9 +53,10 @@ const EnquiryModal = ({ isOpen, onClose, tourData = null }) => {
       alert("Thank you for your enquiry! We will contact you soon.");
       onClose();
     } else {
-      alert("Failed to send enquiry. Please try again.");
+      alert("Failed to send enquiry.");
     }
   } catch (error) {
+    console.error(error);
     alert("Server error. Please try later.");
   }
 };
