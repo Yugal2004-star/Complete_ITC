@@ -2,6 +2,7 @@ import React, { useState,useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, Phone, Mail, MapPin, Facebook, Instagram, Twitter, ChevronRight, Clock } from 'lucide-react';
 import EnquiryModal from './EnquiryModal';
+const API_URL = import.meta.env.VITE_API_URL;
 const Contact = () => {
  const [formData, setFormData] = useState({
   name: "",
@@ -27,13 +28,13 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
-    const response = await fetch("http://localhost:5000/api/contact", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+    const response = await fetch(`${API_URL}/api/contact`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(formData),
+});
 
     const data = await response.json();
 
