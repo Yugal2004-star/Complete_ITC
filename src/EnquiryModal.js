@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Phone, Mail, Calendar, Users, MessageSquare } from 'lucide-react';
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 const EnquiryModal = ({ isOpen, onClose, tourData = null }) => {
