@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Phone, Mail, Calendar, Users, MessageSquare } from 'lucide-react';
 
-const API_URL = import.meta.env.VITE_API_URL;
+// CRITICAL FIX: Add fallback URL
+const API_URL = import.meta.env.VITE_API_URL || 'https://tour-backend-4.onrender.com';
 
 const EnquiryModal = ({ isOpen, onClose, tourData = null }) => {
   const [formData, setFormData] = useState({
@@ -16,6 +17,8 @@ const EnquiryModal = ({ isOpen, onClose, tourData = null }) => {
     numberOfChildren: '0',
     query: ''
   });
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Pre-fill tour data when modal opens
   useEffect(() => {
@@ -36,31 +39,61 @@ const EnquiryModal = ({ isOpen, onClose, tourData = null }) => {
     }));
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-  try {
-    const response = await fetch(`${API_URL}/api/enquiry`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+    try {
+      console.log('🔵 API URL:', API_URL);
+      console.log('🔵 Full URL:', `${API_URL}/api/enquiry`);
+      console.log('🔵 Form Data:', formData);
 
-    const data = await response.json();
+      const response = await fetch(`${API_URL}/api/enquiry`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-    if (data.success) {
-      alert("Thank you for your enquiry! We will contact you soon.");
-      onClose();
-    } else {
-      alert("Failed to send enquiry.");
+      console.log('🔵 Response Status:', response.status);
+      console.log('🔵 Response OK:', response.ok);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('🔴 Error Response:', errorText);
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('✅ Success Response:', data);
+
+      if (data.success) {
+        alert("Thank you for your enquiry! We will contact you soon.");
+        onClose();
+        // Reset form
+        setFormData({
+          tourName: '',
+          tourId: '',
+          name: '',
+          phone: '',
+          email: '',
+          startDate: '',
+          numberOfDays: '',
+          numberOfAdults: '1',
+          numberOfChildren: '0',
+          query: ''
+        });
+      } else {
+        alert(data.message || "Failed to send enquiry.");
+      }
+    } catch (error) {
+      console.error('🔴 Error:', error);
+      alert(`Error: ${error.message}\n\nPlease try again or contact support.`);
+    } finally {
+      setIsSubmitting(false);
     }
-  } catch (error) {
-    console.error(error);
-    alert("Server error. Please try later.");
-  }
-};
+  };
 
   if (!isOpen) return null;
 
@@ -264,15 +297,17 @@ const handleSubmit = async (e) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-6 py-4 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 transition-all duration-300"
+                disabled={isSubmitting}
+                className="flex-1 px-6 py-4 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 transition-all duration-300 disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="flex-1 px-6 py-4 bg-gradient-to-r from-[#912082] to-pink-900 text-white rounded-xl font-bold hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                disabled={isSubmitting}
+                className="flex-1 px-6 py-4 bg-gradient-to-r from-[#912082] to-pink-900 text-white rounded-xl font-bold hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Submit Enquiry
+                {isSubmitting ? 'Submitting...' : 'Submit Enquiry'}
               </button>
             </div>
           </form>
