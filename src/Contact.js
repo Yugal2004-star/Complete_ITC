@@ -269,6 +269,7 @@ const categories = Object.keys(toursByCategory);
     </div>
   )}
 </header>
+//vfvf
 
      {/* Hero Section with Background Image */}
 <section className="relative h-[80vh] md:min-h-[70vh] flex items-center justify-center overflow-hidden">
